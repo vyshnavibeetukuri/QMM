@@ -1,0 +1,228 @@
+---
+title: '811258584'
+author: "Vyshnavi Beetukuri"
+date: "2023-10-29"
+output:
+  word_document: default
+  html_document: default
+  pdf_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+knitr::opts_chunk$set(message = FALSE)
+knitr::opts_chunk$set(warning = FALSE)
+```
+
+```{r}
+library("Benchmarking")
+x <- matrix(c("Facility 1","Facility 2","Facility 3","Facility 4","Facility 5", "Facility 6",
+                100,300,320,500,350,340,
+                0.3,0.6,1.2,2,1.4,0.7,
+                15000,15000,40000,28000,20000,15000,
+                3500,20000,11000,42000,25000,15000), ncol=5, byrow=F)
+
+colnames(x) <- c("DMU", "Staff_Hours_Per_Day","Supplies_Per_Day","Reimbursed_Patient_Days","Privately_Paid_Patient_Days")
+
+table.df <- as.table(x)
+table.df
+```
+# Calculating CRS (Constants Returns To Scale)
+```{r}
+x <- matrix(c(100,300,320,500,350,340,
+            0.3,0.6,1.2,2,1.4,0.7),ncol=2)
+
+y <- matrix(c(15000,15000,40000,28000,20000,15000,
+                3500,20000,11000,42000,25000,15000),ncol=2)
+
+colnames(y) <- c("Reimbursed_Patient_Days","Privately_Paid_Patient_Days")
+
+colnames(x) <- c("Staff_Hours_Per_Day","Supplies_Per_Day")
+
+DEA_CRS<-dea(x, y, RTS = "crs")
+DEA_CRS
+
+peers(DEA_CRS)
+lambda(DEA_CRS)
+```
+#CRS Observations
+*1.We can say that Facility 1, Facility 2, Facility 3  and Facility 4 are efficient.*
+*2. And also, we can say that Facility 1, Facility 2 and Facility 4 are  peer members for the  Facility 5 and Facility 6 which are inefficient facilities*.
+*3. Facility 5 is 89.42 % efficient leaving 10.58 % as inefficient and Facility 6 is 70.48 % efficient leaving 29.52 % as inefficient.* 
+
+
+#Calculating DRS (Decreasing Returns to Scale)
+```{r}
+DEA_DRS <- dea(x, y, RTS = "drs")
+DEA_DRS
+
+peers(DEA_DRS)
+lambda(DEA_DRS)
+```
+#DRS Observations
+*1.We can say that Facility 1, Facility 2 are perfectly efficient.*
+
+*2.And also, we can see that Facility 1 and Facility 2 are the peer members for Facility 3,Facility 5 and facility 6 which are the inefficient facilities.*
+
+*3.Facility 5 is 92.39 % efficient leaving 7.61 % as inefficient and Facility 6 is 72.73 % efficient leaving 27.27 % as inefficient.*
+
+#Calculating IRS(Increasing Returns to Scale)
+```{r}
+DEA_IRS <- dea(x, y, RTS = "irs")
+DEA_IRS
+
+peers(DEA_IRS)
+lambda(DEA_IRS)
+```
+#IRS Observations -
+*1.We can say that Facility 1, Facility 2, Facility 3, Facility 4 and Facility 5 are perfectly  efficient.*
+*2.Also, we get to see that Facility 1, Facility 2 and Facility 5 are the peer members for Facility 6 which is the only inefficient facility.*
+*3.Facility 6 is 89.63 % efficient leaving 10.37 % as inefficient.*
+
+#Calculating VRS(Variable Returns to Scale)
+```{r}
+DEA_VRS <- dea(x, y, RTS = "vrs")
+DEA_VRS
+
+peers(DEA_VRS)
+lambda(DEA_VRS)
+```
+#VRS Observations
+*1.We can say that Facility 1, Facility 2, Facility 3, Facility 4  are perfectly efficient.*
+*2.And also, we can say that Facility 1, Facility 2 and Facility 3 are the peer members for Facility   4, facility 5, and facility 6 which is the only inefficient facility.*
+*3.Facility 5 is 92.39 % efficient leaving 7.61 % as inefficient and Facility 6 is 72.73 % efficient leaving 27.27 % as inefficient.*
+
+
+#Calculating (FDH)Free Disposability Hull
+```{r}
+DEA_FDH <- dea(x, y, RTS = "fdh")
+DEA_FDH
+
+peers(DEA_FDH)
+lambda(DEA_FDH)
+```
+#FDH Observations
+*All of the facilities are efficient except facility 6. Facility 6 88.24 % efficient leaving 11.76 % as inefficient.*
+
+#Calculating (FRH)Free Replicability Hull
+```{r}
+#Here FRH is specified and calculated by RTS="add"
+DEA_FRH <- dea(x, y, RTS = "add")
+DEA_FRH
+
+peers(DEA_FRH)
+lambda(DEA_FRH)
+```
+#FRH Observations
+*All of the facilities are efficient except facility 6. Facility 6 88.24 % efficient leaving 11.76 % as inefficient.*
+
+#Summary Results  of (Inefficient DMUs)
+```{r}
+data.df.summarise.inefficient <- matrix(c("CRS","DRS","IRS","VRS","FDH","FRH",
+3,2,3,2,1,1,
+"Facility 3, 5 and 6", "Facility 5 & 6","Facility 3, 5 & 6", "Facility 5 & 6", "Facility 6", "Facility 6", 
+"87.93 %, 89.42 % & 70.48 %","89.42 % & 70.48 %", "87.93 %, 92.39 % & 72.73 %" , "92.39 % & 72.73 %, 88.24 %, 88.24 %",
+
+"Facility 1, 2 & 4","Facility 1, 2 & 4","Facility 1, 2 & 5","Facility 1, 2 & 5","Facility 6","Facility 6",
+"0.22, 0.71, 0", "0.34, 0.39, 0.13",  "0.40, 0.34, 0.25", "0.40, 0.34 & 0.25", "1", "1"),ncol=6,byrow=F)
+
+
+colnames(data.df.summarise.inefficient) <- c("RTS","Count_Inef`ficient_DMUs","Name_DMUs","%_Inefficiency","Peers","Lambda")
+
+as.table(data.df.summarise.inefficient)
+```
+#Efficient DMUs Summary Results
+```{r}
+data.df.summarise.efficient <- matrix(c("CRS","DRS","IRS","VRS","FDH","FRH",
+"Facility 1, 2, & 4","Facility 1, 2, 3 & 4","Facility 1, 2 & 4", "Facility 1, 2, 3 & 4","Facility 1, 2, 3, 4 & 5", "Facility 1, 2, 3, 4 & 5"), ncol = 2, byrow=F)
+
+colnames(data.df.summarise.efficient) <- c("RTS", "Efficient_DMUs")
+
+as.table(data.df.summarise.efficient)
+```
+##Interpretation of the DEA Analysis - 
+*Before proceeding with the interpretation, it is necessary to understand the scale differences (RTS),*
+
+*Constant Returns to Scale (CRS) is the original scale that is extensively employed by most businesses.*
+
+*The dispersion scales are the Decreasing, Increasing, and Varying Returns to Scale (DRS, IRS, and VRS), which assist us understand what to decrease and what to raise based on the input deployment..*
+
+*The Free Disposability and Free Replicability Hull (FDH & FRH) are considered as the non-parametric method to measure the efficiency of the DMUs i.e. no convexity assumption.*
+
+
+#CRS - Constant Returns to Scale***
+*The results indicate that Facility 1, 2 and 4 are efficient. Facility(3, 5, 6) are only 87.93%, 89.42% & 70.48% efficient respectively from our initial observation. Further, the peer units for DMU(1, 2 & 4) with relative weights of 0.22, 0.71 and 0 respectively.*
+
+
+
+#DRS - Decreasing Returns to Scale***
+*The results indicate that Facility 1, 2, 3 and 4 are efficient. Facility(5, 6) is only 89.42%, 70.48% inefficient on the basis of initial analysis. Further, the peer units for Facility(1, 2 & 4)  with relative weights of 0.34, 0.39 and 0.13 respectively.*
+
+
+#IRS - Increasing Returns to Scale***
+*The results indicate that Facility 1, 2 and 4 are efficient. Facility(3, 5 & 6) are 87.93, 92.39, 72.73  inefficient. on basis of our initial analysis. Further, the peer units for Facility(1, 2 & 5)  with relative weights of 0.40, 0.34 and 0.25 respectively.*
+
+
+#VRS - Variable Returns to Scale***
+*The results indicate that Facility 1, 2, 3 and 4 are efficient. Facility (5 & 6) is only 92.39%, 72.73%  inefficient. On the basis of our initial analysis. Further, the peer units for Facility (1, 2 & 5) are with relative weights of 0.40, 0.34 and 0.25 respectively.*
+
+
+#FDH - Free Disposability Hull***
+*The results indicate that Facility 1, 2, 3, 4, 5 all the DMUs are efficient but Facility 6 is inefficient with 88.24%. Further, the peer units for Facility (6) are with relative weights of 1.*  
+
+#FRH - Free Replicability Hull***
+*The results indicate that Facility 1, 2, 3, 4, 5 all the DMUs are efficient but Facility 6 is inefficient with 88.24%. Further, the peer units for Facility (6) are with relative weights of 1.*  
+
+
+
+
+*Conclusion*
+*It is important to keep in mind that DEA is a very beneficial tool for any company in determining which DMU is the best, i.e. whichever kind the Decision Making Units are to be maximise so that there is an increase, reduction, or any fluctuation in the result obtained through feeding input into it.* 
+
+*Furthermore, a corporation may choose which RTS (Returns to Scale) to use based on their needs; each of the aforementioned scales has its own value.* 
+
+
+
+##Plotting the Graphs
+
+#CRS plot
+```{r}
+dea.plot(x, y, RTS='crs')
+```
+#DRS Plot
+```{r}
+dea.plot(x,y,RTS="vrs") 
+```
+
+#IRS plot
+```{r}
+dea.plot(x,y,RTS="irs")
+```
+
+#VRS Plot
+```{r}
+dea.plot(x,y,RTS="vrs")
+```
+
+#FDH Plot
+```{r}
+dea.plot(x,y,RTS="fdh")
+```
+
+#FRH Plot
+```{r}
+dea.plot(x,y,RTS="add")
+```
+
+
+
+
+
+
+
+
+
+

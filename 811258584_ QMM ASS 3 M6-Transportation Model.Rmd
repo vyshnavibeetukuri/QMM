@@ -1,0 +1,169 @@
+---
+title: "811258584_QMM ASS 3_Transportation Model Assignment"
+date: "2022-10-11"
+output:
+  html_document: default
+  word_document: default
+  pdf_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+##set transportation matrix
+
+```{r}
+library(lpSolve)
+library(lpSolveAPI)
+cost.1<- matrix(c(20,14,25,400,100,
+12,15,14,300,125,10,12,15,500,150,
+80,90,70,"-","-"),ncol=5,byrow= TRUE)
+colnames(cost.1)<- c("W1","W2","W3","Prod.Cost","Prod.Capacity")
+rownames(cost.1)<-c("A","B","c","M.Demand")
+cost.1
+```
+
+
+#TC = 420x11 + 414x12 + 425x13+ 0x14 + 312x21 + 315x22 + 314x23 + 0x24 + 510x31 + 512x32 + 515x33 + 0x34 is the minimum transportation cost (TC).
+
+#Subject to the ensuing limitations: Provide: X11 + X12 + X13 + X14 \= 100 X21 + X22 + X23 + X24 \= 125 X31 + X32 + X33 + X34 \= 150
+
+#Subject to the ensuing limitations: Demand 20 X12 + X22 + X32 >= 90 X13 + X23 + X33 >= 70 X14 + X24 + X34 >= 10
+
+#Contraints on Non-Negativity 0 >= Xij with j = 1,2,3,4 and i = 1,2. Demand is equal to 240 and capacity is 375. For Warehouse_4, a "Dummy" row will be added.
+
+
+```{r}
+transcost.1<- matrix(c(420,414,425,0,312,315,314,0,510,512,515,0),ncol =4, byrow=TRUE)
+transcost.1
+```
+
+##R.H.S. Constraints (supply side)
+
+```{r}
+rowsigns<- rep("<=",3)
+rowrhs<- c(100,125,150)
+```
+
+#Supply func. cannot exceed the given unit threshold.
+##Request Side
+
+```{r}
+colsigns<- rep(">=",4)
+colrhs<- c(80,90,70,10)
+```
+
+#The demand function may be higher.
+
+```{r}
+library(lpSolve)
+lptransmodel<-lp.transport(transcost.1,"min",rowsigns,rowrhs,colsigns,colrhs)
+lptransmodel$solution
+```
+#55 AEDs in P2 - W1 
+#90 in P1 - W2 
+#10 AEDs in P1 - W1 
+#70 AEDs in P2 - W3
+#15 AEDs in P3 - W1
+#The 375 overall warehouse capacity is divided over 3 warehouse, with the final 10 capacity being kept in a dummy variable. In W1, P2 produces 55 items, whereas in W2, P1 produces 90 products. In W3, P2 produces 70 goods. In W1, P3 is creating 15 goods.
+
+
+##Value of nvariables
+```{r}
+lptransmodel$objval
+```
+
+#The defibrilators' production and delivery costs total $88250.
+
+```{r}
+lptransmodel$duals
+```
+
+#2: The objective of the transportation problem was to increase value added (VA) as opposed to the primary goal of minimizing transportation costs. The dual's variables will be a and b.
+
+```{r}
+cost.2<-matrix(c(420,414,425,100,"a1",
+312,315,314,125,"a2",510,512,515,150,"a3",
+80,90,70,375,"-","b1","b2","b3","-","-"),ncol = 5,nrow=5,byrow=TRUE)
+col.cost.2 <- c("W1", "W2","W3","Production Capacity","Supply(Dual)")
+row.cost.2 <- c("A","B","c", "Demand","Demand(Dual)")
+```
+
+#Objective function
+
+```{r}
+f.obj <- c(100,125,150,80,90,70)
+```
+
+#Transposed from the important constraints matrix in the primal
+
+```{r}
+f.con <- matrix(c(1, 0, 0, 0, 0, 0,
+0, 1, 0, 0, 0, 0,
+0, 0, 1, 0, 0, 0,
+0, 0, 0, 1, 0, 0,
+0, 0, 0, 0, 1, 0,
+0, 0, 0, 0, 0, 1,
+0, 0, 0, 0, 0, 0,
+1, 0, 0, 0, 0, 0,
+0, 1, 0, 0, 0, 0), nrow = 9, byrow = TRUE)
+f.dir <- c("<=",
+"<=",
+"<=",
+"<=",
+"<=",
+"<=")
+f.rhs <- c(420,414,425,312,315,314,510,512,515)
+lp("max",f.obj,f.con,f.dir,f.rhs)
+```
+
+## Success: 232790 is the target function.
+
+
+```{r}
+lp("max",f.obj,f.con,f.dir,f.rhs)$solution
+```
+
+#Z=232790
+
+#3.Provide an economic analysis of the two
+
+#The dual is interpreted economically as having a minimum of Z(Primal) = 88250 and a maximum of Z(Dual) = 232790. Shipping to all three warehouses from Plant (A/B/C) is not necessary. We ought to ship from:
+
+#90 units, or #90X12, are transported from Plant A to Warehouse 2. 10 units from Plant A to Warehouse 1 are represented by the #10X11 and 55 units from Plant B to Warehouse 1 by the #55X21. We will maximize the profit from each distribution to the appropriate capacity. #15X31, or 15 units from Plant C to Warehouse 1. #10X34, or 10 units from Plant C to Warehouse 3.
+
+
+
+```{r}
+row_rhs1 <- c(101,125,150)
+row_signs1 <- rep("<=",3)
+col_rhs1 <- c(80,90,70,10)
+col_signs1 <- rep(">=",4)
+row_rhs2 <- c(100,126,150)
+row_signs2 <- rep("<=",3)
+col_rhs2 <- c(80,90,70,10)
+col_signs2 <- rep(">=",4)
+row_rhs3 <- c(100,125,151)
+row_signs3 <- rep("<=",3)
+col_rhs3 <- c(80,90,70,10)
+col_signs3 <- rep(">=",4)
+lp.transport(transcost.1,"min",rowsigns,rowrhs,colsigns,colrhs)
+```
+
+```{r}
+lp.transport(transcost.1,"min",row_signs1,row_rhs1,col_signs1,col_rhs1)
+```
+
+```{r}
+lp.transport(transcost.1,"min",row_signs2,row_rhs2,col_signs2,col_rhs2)
+```
+
+##The specific function's minimum and seeing the number drop by 19 show this.The primordial was used to determine the shadow price, which is 19, and each plant was given an additional 1. There isn't a shadow price for Plant B. based on the dual variable v1, where margin is less than or equal to cost. The equation was
+
+```{r}
+lp("max", f.obj,f.con, f.dir,f.rhs)$solution
+
+```
+

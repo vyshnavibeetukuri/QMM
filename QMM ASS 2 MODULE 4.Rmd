@@ -1,0 +1,101 @@
+---
+title: "QMM ASS MODULE 2"
+author: "Vyshnavi Beetukuri"
+date: "2023-09-22"
+output:
+  word_document: default
+  html_document: default
+  pdf_document: default
+---
+
+
+```{r}
+library(lpSolve)
+#Objective Function is to optimize.
+#Objective Function as follows like this 
+# Max Z = 420Large1 + 360Medium1+ 300Small1 + 420Large2 + 360Medium2 + 300Small2 = 420Large3 + 360Medium3 + 300Small3
+fun.obj<-c(420,360,300,420,360,300,420,360,300)
+
+# And following will subject to like this 
+# Large1 + Medium1 + Small1 ≤ 750
+# Large1 + Medium1 + Small1 ≤ 900
+# Large1 + Medium1 + Small1 ≤ 450
+
+# 20Large1 + 15Medium1 + 12Small1 ≤ 13000
+# 20Large2 + 15Medium2 + 12Small2 ≤ 12000
+# 20Large3 + 15Medium3 + 12Small3 ≤ 5000
+
+# Large1 + Large2 + Large3 ≤ 900
+# Medium1 + Medium2 + Medium3 ≤ 1200
+# Small1 + Small2 + Small3 ≤ 750
+
+#Write the following Constraints utilizing each of the 9 values in each inequation:
+
+# Large1 + Medium1 + Small1 + 0Large2 + 0Medium2 + 0Small2 + 0Large3 + 0Medium3 + 0Small3 ≤ 750
+# 0Large1 + 0Medium1 + 0Small1 + Large2 + Medium2 + Small2 + 0Large3 + 0Medium3 + 0Small3 ≤ 900
+# 0Large1 + 0Medium1 + 0Small1 + 0Large2 + 0Medium2 + 0Small2 + Large3 + Medium3 + Small3 ≤ 450
+# 20Large1 + 15Medium1 + 12Small1 + 0Large2 + 0Medium2 + 0Small2 + 0Large3 + 0Medium3 + 0Small3 ≤ 13000
+# 0Large1 + 0Medium1 + 0Small1 + 20Large2 + 15Medium2 + 12Small2 + 0Large3 + 0Medium3 + 0Small3 ≤ 12000
+# 0Large1 + 0Medium1 + 0Small1 + 0Large2 + 0Medium2 + 0Small2 + 20Large3 + 15Medium3 + 12Small3 ≤ 5000
+# Large1 + 0Medium1 + 0Small1 + Large2 + 0Medium2 + 0Small2 + Large3 + 0Medium3 + 0Small3 ≤ 900
+# 0Large1 + Medium1 + 0Small1 + 0Large2 + Medium2 + 0Small2 + 0Large3 + Medium3 + 0Small3 ≤ 1200
+# 0Large1 + 0Medium1 + Small1 + 0Large2 + 0Medium2 + Small2 + 0Large3 + 0Medium3 + Small3 ≤ 750
+
+
+# The coefficients of the Constraints can be written in the matrix form as below:
+# 1 1 1 0 0 0 0 0 0
+# 0 0 0 1 1 1 0 0 0
+# 0 0 0 0 0 0 1 1 1
+# 20 15 12 0 0 0 0 0 0
+# 0 0 0 20 15 12 0 0 0
+# 0 0 0 0 0 0 20 15 12
+# 1 0 0 1 0 0 1 0 0
+# 0 1 0 0 1 0 0 1 0
+# 0 0 1 0 0 1 0 0 1
+
+
+
+# Applying the Constraints in Matrix Form :
+
+fun.con<- matrix(c(1,1,1,0,0,0,0,0,0,
+                 0,0,0,1,1,1,0,0,0,
+                 0,0,0,0,0,0,1,1,1,
+                 20,15,12,0,0,0,0,0,0,
+                 0,0,0,20,15,12,0,0,0,
+                 0,0,0,0,0,0,20,15,12,
+                 1,0,0,1,0,0,1,0,0,
+                 0,1,0,0,1,0,0,1,0,
+                 0,0,1,0,0,1,0,0,1), nrow=9, byrow=TRUE)
+```
+
+```{r}
+# Constrictions on the direction of disparities setting
+fun.dir <- c("<=",
+           "<=",
+           "<=",
+           "<=",
+           "<=",
+           "<=",
+           "<=",
+           "<=",
+           "<=")
+```
+
+```{r}
+# setting the right side coefficients :
+
+fun.rhs = c(750,900,450,13000,12000,5000,900,1200,750)
+```
+
+```{r}
+# Objective Function finding the value :
+lp("max",fun.obj,fun.con,fun.dir,fun.rhs)
+```
+
+```{r}
+# Obtaining the Variable Values :
+
+lp("max",fun.obj,fun.con,fun.dir,fun.rhs)$solution
+```
+
+

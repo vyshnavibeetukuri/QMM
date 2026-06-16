@@ -1,0 +1,94 @@
+---
+title: "QMM_integer programming"
+author: "Vyshnavi Beetukuri"
+date: "2023-11-19"
+output:
+  html_document: default
+  pdf_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+#AP is a shipping service that guarantees overnight delivery of packages in the continental
+US. The company has various hubs at major cities and airports across the country. Packages
+are received at hubs, and then shipped to intermediate hubs or to their destination. The
+manager of the AP hub in Cleveland is concerned about labor costs and is interested in
+determining the most effective way to schedule workers. The hub operates seven days a
+week, and the number of packages it handles varies from one day to another. The table
+below provides an estimate of the number of workers needed each day of the week.
+
+```{r}
+library("lpSolveAPI")
+```
+#lp file Importing.
+```{r}
+dataset1 <- read.lp("C:/Users/vyshnavi/OneDrive/IntegerProgram.lp")
+```
+
+
+```{r}
+print(dataset1)
+```
+#Implementing the LP model
+
+```{r}
+Workers_Per_Day <-
+matrix(c("Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturda
+y",
+
+20,25,22,28,25,22,20),ncol=2,byrow = F)
+colnames(Workers_Per_Day) <- c("Day_of_the_week", "Workers_Required")
+as.table(Workers_Per_Day)
+```
+
+Package handlers at AP are guaranteed a five-day work week with two consecutive days
+off. The base wage for the handlers is $750 per week. Workers working on Saturday or
+Sunday receive an additional $20 per day. The possible shifts and salaries for package
+handlers are:
+```{r}
+Shifts_and_wages <- matrix(c(1,2,3,4,5,6,7,
+"Sunday and Monday","Monday and Tuesday","Tuesday and Wednesday",
+"Wednesday and Thursday","Thursday and Friday",
+"Friday and Saturday","Saturday and Sunday", "$770",
+"$790","$790","$790","$790","$770","$750"),ncol=3,byrow=F)
+colnames(Shifts_and_wages) <- c("Shift", "Days_Off", "Wage")
+as.table(Shifts_and_wages)
+```
+
+```{r}
+solve(dataset1)
+```
+
+```{r}
+get.objective(dataset1)
+```
+#Total Cost = 25.550 The company incurs a total cost of $25,550 to maintain adequate daily labor while  to minimize overall labor expenses.
+```{r}
+get.variables(dataset1)
+```
+The variables are labeled from x1, x2. . . . . . .x7 where,
+x1 = Number of workers assigned to shift 1 = 2
+x2 = Number of workers assigned to shift 2 = 6
+x3 = Number of workers assigned to shift 3 = 4
+x4 = Number of workers assigned to shift 4 = 0
+x5 = Number of workers assigned to shift 5 = 8
+x6 = Number of workers assigned to shift 6 = 2
+x7 = Number of workers assigned to shift 7 = 11
+
+
+Hence, the obtained variable value can be utilized to establish the daily workforce based on
+both the objective function and organizational limitations.
+Monday = x3 + x4 + x5 + x6 + x7 = 25 Workers
+Tuesday = x4 + x5 + x6 + x7 + x1 = 23 Workers
+Wednesday = x5 + x6 + x7 + x1 + x2 = 29 Workers
+Thursday = x6 + x7 + x1 + x2 + x3 = 25 Workers
+Friday = x7 + x1 + x2 + x3 + x4 = 23 Workers
+Saturday = x1 + x2 + x3 + x4 + x5 = 20 Workers
+Sunday = x2 + x3 + x4 + x5 + x6 = 20 Workers
+
+
+
+
+

@@ -1,0 +1,86 @@
+---
+title: "QMM_FINALEXAM_PROJECT"
+author: "GROUP-8"
+date: "2023-12-10"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(lpSolve)
+
+# Set seed for reproducibility
+set.seed(123)
+
+# Generate random data for three factors: GPA, gender, and attendance
+num_students <- 100
+gpa <- runif(num_students, min = 2, max = 4)
+gender <- sample(c("Male", "Female"), size = num_students, replace = TRUE)
+attendance <- runif(num_students, min = 0, max = 100)
+
+# Create a data frame
+data <- data.frame(GPA = gpa, Gender = gender, Attendance = attendance)
+
+```
+
+```{r}
+# Display the first few rows of the generated data
+head(data)
+```
+    
+```{r}
+    # Create the objective function coefficients
+objective_coeffs <- c(1, 1, 1)
+
+# Create the constraint matrix
+constraint_matrix <- matrix(c(-1, 0, 0, 0, -0.4, 0, 0, 0, -1), nrow = 3)
+
+# Create the right-hand side of the constraints
+rhs <- c(-3, -0.4, -1)
+
+# Set the direction of the constraints (<=)
+direction <- rep("<=", 3)
+
+# Solve the linear programming problem
+lp_solution <- lp("max", objective_coeffs, constraint_matrix, direction, rhs)
+
+# Display the results
+print(lp_solution)
+```
+
+```{r}
+# Display the decision variables
+print(lp_solution$solution)
+
+# Display the objective function value
+print(lp_solution$objval)
+```
+
+```{r}
+# Scatter plot for GPA vs. Attendance
+plot(data$GPA, data$Attendance, main = "Scatter Plot: GPA vs. Attendance", 
+     xlab = "GPA", ylab = "Attendance", col = ifelse(data$Gender == "Male", "blue", "red"))
+legend("topright", legend = c("Male", "Female"), col = c("blue", "red"), pch = 1)
+``` 
+```{r}
+# Bar plot for gender distribution
+barplot(table(data$Gender), main = "Gender Distribution", xlab = "Gender", ylab = "Count", col = c("blue", "red"))
+```   
+```{r}
+# Bar plot for decision variables
+barplot(lp_solution$solution, names.arg = c("GPA", "Gender", "Attendance"), 
+main = "Decision Variables", ylab = "Contribution", col = "green")
+```
+
+Interpretation:
+
+The values of the decision variables indicate the optimal contributions of GPA, gender, and attendance for maximizing project success. The objective function value represents the maximum overall success that can be achieved based on the given constraints.
+
+Conclusion
+
+This analysis provides insights into the factors influencing group success and offers a linear programming model to maximize project success based on GPA, gender, and attendance.

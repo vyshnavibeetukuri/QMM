@@ -1,0 +1,57 @@
+---
+title: "811258584-QMM-Goal Programming"
+author: "Vyshnavi Beetukuri"
+date: "2023-11-05"
+output:
+  word_document: default
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+#Libraries required.
+```{r}
+library(lpSolve)
+library(lpSolveAPI)
+```
+#objective function
+#Maximize Z = P - 6C - 3D, where  
+#P = total (discounted) profit over the life of the new products, 
+#C = change (in either direction) in the current level of employment, 
+#D = decrease (if any) in next year’s earnings from the current year’s level. 
+
+
+
+#lptable of each new product shown in the table.
+```{r}
+lp_table<- matrix(c("Total Profit", "Employment Level", "Earnings Next Year",
+                       15,12,20,
+                       8,6,5,
+                       6,5,4,
+                       "Maximize","=50",">=75",
+                       "Millions of Dollars", "Hundreds of Employees", "Millions of Dollars"), ncol=6, byrow = F)
+colnames(lp_table) <- c("Factor","Product 1", "Product 2", "Product 3", "Goal", "Units")
+as.table(lp_table)
+```
+
+
+#Under goal programming, the Lp file was used to load the objective functions. The formulations utilized with objective function and restrictions to lp formulation are as follows:
+
+#Objective function
+#max: 15x1 + 8x2 + x 6 - 6y1m - 6y1p - 3y2m;
+
+#Constraints
+#12x1 + 6x2 + 5x3 + y1m - y1p = 50;
+#20x1 + 5x2 + 4x3 + y2m - y2p = 75;
+
+```{r}
+emax_rd <- read.lp("C:/Users/vyshnavi/OneDrive/Desktop - Copy/Desktop/qmm goal programming")
+print(emax_rd)
+```
+
+#The creation of lp was successful, as the returned result is 0.
+
+
